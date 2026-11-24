@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application conventions
+- Keep the prototype's native hash anchors and CSS :target/:checked DOM relationships in the index route; this preserves navigation and filters without replacing the supplied experience.
+- Keep deterministic simulated replies in a browser-safe pure module with business-rule tests; no model, persistence or Moodle integration is implied by the prototype.
+- Use the Button riwi/native variants for imported controls so the authoritative global design system retains their styling.
+- Keep fault/edge-case detection and recovery replies in a pure module next to the board replies, with tests; the index route only routes detected faults to the dedicated #fallo state so the five original states stay untouched.
+- Route every chat message (main composer and Nuevo chat) through src/lib/aiService.ts, which sanitizes with protegerDatos and checks requiereHumano before any reply; the UI never calls board/fault reply functions directly, so a real model can replace the local engine at the marked TODO.
+- Keep responsible-AI rules (privacy masking, human escalation, bias explanation, transparency footer) in the pure src/lib/guardrails.ts module with tests; components only render its output.
+- Use a single 260px left sidebar (no server rail); the board column collapses on desktop via the #collapse-board checkbox and stays a drawer below 1024px.
+
