@@ -2,7 +2,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { RESPONSE_DELAY_MS } from '@/lib/riwimate';
-import { faultMessage, FAULT_ORDER, FAULTS, INVALID_SUGGESTIONS, missingSubject, OFFLINE_BANNER, type FaultKind } from '@/lib/faults';
+import { useServerFn } from '@tanstack/react-start';
+import { chatOpenRouter, listarModelosGratis } from '@/lib/openrouter.functions';
+import { DEFAULT_MODEL, type FreeModel } from '@/lib/openrouter';
+import { faultMessage, MODEL_FAULTS, FAULT_ORDER, FAULTS, INVALID_SUGGESTIONS, missingSubject, OFFLINE_BANNER, type FaultKind } from '@/lib/faults';
 import { analizarConsulta, generarRespuesta, respuestaRecuperada, type RiwiReply } from '@/lib/aiService';
 import { aviso, AVISO_PRIVACIDAD, TEXTO_CONSENTIMIENTO } from '@/lib/guardrails';
 import { EthicsModal, type EthicsTab } from '@/components/riwimate/EthicsModal';
@@ -31,7 +34,7 @@ function SimulatedConversation({ question, reply, masked, onBiasTest }: {questio
   return <div className="simulation" aria-live="polite">
     <UserMsg text={question} masked={masked} time="Tu consulta" />
     <article className="msg"><BotAvatar /><div className="msg-body">
-      <div className="msg-meta"><span className="msg-name">RiwiMate</span><span className="badge-tl">Copiloto · IA</span>{reply.humano && <span className="chip chip-media">🧑‍🏫 Requiere a una persona</span>}{reply.sesgo && <span className="chip chip-cyan">⚖️ Criterios objetivos</span>}<span className="msg-time">Respuesta simulada</span></div>
+      <div className="msg-meta"><span className="msg-name">RiwiMate</span><span className="badge-tl">Copiloto · IA</span>{reply.humano && <span className="chip chip-media">🧑‍🏫 Requiere a una persona</span>}{reply.sesgo && <span className="chip chip-cyan">⚖️ Criterios objetivos</span>}<span className="msg-time">{reply.modelo ? `OpenRouter · ${reply.modelo}` : "Respuesta local"}</span></div>
       <p className="msg-text"><RichText text={reply.intro} /></p>
       {reply.hints.map((hint, i) => <div className="card clue" key={hint}><span className="clue-n">{i+1}</span><p>{hint}</p></div>)}
       {reply.sesgo && <div className="recovery"><Button variant="riwi" size="native" type="button" className="btn btn-soft" onClick={onBiasTest}>🧪 Probar caso en pareja (Test de sesgo)</Button></div>}
@@ -47,7 +50,7 @@ function BotAvatar() {
 }
 function FaultConversation({ question, kind, masked, pending, onRetry, onRewrite, onWriteDate, onSuggest }: { question: string; kind: FaultKind; masked: boolean; pending: boolean; onRetry: () => void; onRewrite: () => void; onWriteDate: () => void; onSuggest: (text: string) => void }) {
   const fault = FAULTS[kind];
-  const network = kind === 'offline' || kind === 'timeout';
+  const network = kind === 'offline' || kind === 'timeout' || MODEL_FAULTS.includes(kind);
   return <div className="simulation" aria-live="polite">
     <p className="day-sep">Hoy · jueves</p>
     <UserMsg text={question} masked={masked} time={kind === 'offline' ? '⏳ Guardado · pendiente de envío' : 'Tu consulta'} queued={kind === 'offline'} />
@@ -87,6 +90,11 @@ function Index() {
   const [ethicsOpen, setEthicsOpen] = useState(false);
   const [ethicsTab, setEthicsTab] = useState<EthicsTab>('decisiones');
   const requestId = useRef(0);
+  const [modelos, setModelos] = useState<FreeModel[]>([{ id: DEFAULT_MODEL, name: DEFAULT_MODEL }]);
+  const [modelo, setModelo] = useState(DEFAULT_MODEL);
+  const listar = useServerFn(listarModelosGratis);
+  const llamarModelo = useServerFn(chatOpenRouter);
+  useEffect(() => { void listar().then(r => { if (r.modelos.length) setModelos(r.modelos.some(m => m.id === DEFAULT_MODEL) ? r.modelos : [{ id: DEFAULT_MODEL, name: `${DEFAULT_MODEL} (no disponible)` }, ...r.modelos]); }).catch(() => undefined); }, [listar]);
   useEffect(() => { setConsent(window.localStorage.getItem(CONSENT_KEY) === 'si'); }, []);
   function acceptConsent() { setConsent(true); try { window.localStorage.setItem(CONSENT_KEY, 'si'); } catch { /* sin almacenamiento disponible */ } }
   function openEthics(tab: EthicsTab) { setEthicsTab(tab); setEthicsOpen(true); }
@@ -131,15 +139,17 @@ function Index() {
     if (kind === 'offline') { setFault('offline'); window.location.hash = 'fallo'; return; }
     setPending(true);
     window.location.hash = 'cargando';
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      if (kind) { setPending(false); setFault(kind); window.location.hash = 'fallo'; return; }
-      void generarRespuesta(analisis).then(next => {
-        if (id !== requestId.current) return;
-        setPending(false); setReply(next);
-        window.location.hash = next.state;
-      });
-    }, RESPONSE_DELAY_MS);
+    if (kind) {
+      timer.current = setTimeout(() => { timer.current = null; setPending(false); setFault(kind); window.location.hash = 'fallo'; }, RESPONSE_DELAY_MS);
+      return;
+    }
+    void generarRespuesta(analisis, { modelo, llamarModelo: req => llamarModelo({ data: req }) }).then(next => {
+      if (id !== requestId.current) return;
+      setPending(false);
+      if (next.fallo) { setFault(next.fallo); window.location.hash = 'fallo'; return; }
+      setReply(next);
+      window.location.hash = next.state;
+    });
   }
   function run(sample: string, kind: FaultKind) {
     if (pending) return;
@@ -153,6 +163,7 @@ function Index() {
     timer.current = setTimeout(() => { setPending(false); timer.current = null; setFault(kind); window.location.hash = 'fallo'; }, RESPONSE_DELAY_MS);
   }
   function retryFault() {
+    if (fault && MODEL_FAULTS.includes(fault) && !pending) { ask(question); return; }
     if ((fault !== 'offline' && fault !== 'timeout') || pending) return;
     const value = question; const kind = fault;
     if (timer.current) clearTimeout(timer.current);
@@ -274,7 +285,7 @@ function Index() {
 <div className="card thinking">
 <div className="flex items-center gap-3">
 <span aria-hidden="true" className="typing"><i ></i><i ></i><i ></i></span>
-<p className="font-semibold">Preparando tu respuesta con datos de ejemplo…</p>
+<p className="font-semibold">Consultando a la IA ({modelo.split("/").pop()})…</p>
 </div>
 <div role="progressbar" aria-label="Progreso del análisis" className="progress"><span ></span></div>
 <ol className="steps">
@@ -593,6 +604,7 @@ function Index() {
 <a href="#coach">/coach</a>
 </div>
 {!consent && <div role="note" className="consent-bar"><span aria-hidden="true">🔒</span><p>{TEXTO_CONSENTIMIENTO}</p><Button variant="riwi" size="native" type="button" className="btn btn-soft consent-ok" onClick={acceptConsent}>Entendido</Button></div>}
+<div className="model-picker"><label htmlFor="modelo-ia">🤖 Modelo gratuito</label><select id="modelo-ia" value={modelo} onChange={e => setModelo(e.target.value)} disabled={pending}>{modelos.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
 <form className="composer-box" onSubmit={sendQuestion}>
 <label htmlFor="mensaje" className="sr-only">Escribe tu tarea o pregunta</label>
 <input id="mensaje" type="text" placeholder="Escribe una tarea o pregúntale a RiwiMate…" autoComplete="off" className="composer-input" value={input} onChange={(event) => setInput(event.target.value)} maxLength={1000} disabled={pending} />

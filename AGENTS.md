@@ -38,3 +38,4 @@ use the editor.
 - Keep responsible-AI rules (privacy masking, human escalation, bias explanation, transparency footer) in the pure src/lib/guardrails.ts module with tests; components only render its output.
 - Use a single 260px left sidebar (no server rail); the board column collapses on desktop via the #collapse-board checkbox and stays a drawer below 1024px.
 
+- OpenRouter calls live only in src/lib/openrouter.functions.ts (server functions, key from OPENROUTER_API_KEY); pure filtering/prompt/parsing rules in src/lib/openrouter.ts with tests; aiService receives the caller by injection so guardrails run first and tests stay offline. Only :free models priced 0/0 are allowed, re-validated server-side, never with paid fallback.

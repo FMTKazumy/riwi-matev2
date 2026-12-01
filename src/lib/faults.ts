@@ -1,7 +1,9 @@
 import { simulateReply, type Reply } from '@/lib/riwimate';
 import { BOARD_SOURCE, BOARD_TASKS, boardReply } from '@/lib/board';
 
-export type FaultKind = 'offline' | 'timeout' | 'missing' | 'invalid';
+export type FaultKind = 'offline' | 'timeout' | 'missing' | 'invalid' | 'unavailable' | 'ratelimit' | 'network';
+/** Fallos que vienen del modelo real (OpenRouter); se reintentan reenviando la pregunta. */
+export const MODEL_FAULTS: FaultKind[] = ['unavailable', 'ratelimit', 'network'];
 export type Fault = {
   kind: FaultKind;
   icon: string;
@@ -45,6 +47,27 @@ export const FAULTS: Record<FaultKind, Fault> = {
     sample: 'asdfghjkl', chip: '😅 No entendí',
     message: '😅 No logré entender esa consulta, coder. Intenta preguntarme por una materia (ej. SQL, Inglés, DOM) o haz clic en una sugerencia.',
     source: 'Tu consulta · sin coincidencias en el cronograma de la Semana 3',
+  },
+  unavailable: {
+    kind: 'unavailable', icon: '🧩', label: 'Modelo no disponible', hint: 'El modelo gratuito no responde',
+    sample: DEFAULT_RECOVERY_QUESTION, chip: '🧩 Modelo no disponible',
+    message: '🧩 El modelo de IA que elegiste no está disponible ahora mismo (o dejó de ser gratuito). No uso modelos de pago como respaldo.',
+    detail: 'Elige otro modelo gratuito en el selector y reintenta. Si sigue fallando, avísale a Felonius Gru.',
+    source: 'Catálogo de OpenRouter · solo modelos :free con precio 0',
+  },
+  ratelimit: {
+    kind: 'ratelimit', icon: '🚦', label: 'Límite de peticiones', hint: 'Rate limit · demasiadas consultas',
+    sample: DEFAULT_RECOVERY_QUESTION, chip: '🚦 Límite alcanzado',
+    message: '🚦 Llegamos al límite de consultas gratuitas por ahora. No es tu culpa, coder.',
+    detail: 'Espera un minuto y reintenta, o cambia a otro modelo gratuito en el selector.',
+    source: 'OpenRouter · límite de peticiones de modelos gratuitos',
+  },
+  network: {
+    kind: 'network', icon: '🔌', label: 'Falló la conexión con la IA', hint: 'No se pudo contactar el modelo',
+    sample: DEFAULT_RECOVERY_QUESTION, chip: '⚠️ Problema técnico',
+    message: '⚠️ No pude conectarme con el servicio de IA. No voy a inventarte una respuesta mientras tanto.',
+    detail: 'Reintenta en un momento; si sigue fallando, repórtaselo a Felonius Gru.',
+    source: 'Conexión con OpenRouter · sin respuesta',
   },
 };
 

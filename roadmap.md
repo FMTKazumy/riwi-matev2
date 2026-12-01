@@ -12,3 +12,4 @@
 - [x] guardrails.ts: privacidad Ley 1581, control humano, explicación de sesgos, aviso de transparencia.
 - [x] Modal «Decisiones éticas del clan» con tabla, probador en vivo y test de sesgo en pareja.
 - [x] aiService.ts con punto marcado para conectar el modelo real (Trayecto 3).
+- [x] Conectar el chat a OpenRouter (modelos :free, selector, fallos de modelo/límite/conexión).
