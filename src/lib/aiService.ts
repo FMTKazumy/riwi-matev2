@@ -73,6 +73,7 @@ export async function generarRespuesta(a: Analisis, opciones: OpcionesRespuesta 
   let r: ModelResult;
   try { r = await opciones.llamarModelo({ modelo, texto: a.texto }); } catch { r = { ok: false, error: 'network' }; }
   if (!r.ok) return { state: 'error', intro: '', hints: [], source: '', fuentes: [], fallo: r.error };
+  if ('local' in r) return r.local;
   const reply = respuestaDesdeModelo(r.texto, r.modelo);
   // Si el modelo toca un tema de alto impacto, la decisión vuelve a una persona.
   const tema = temaHumano(protegerDatos(reply.intro));

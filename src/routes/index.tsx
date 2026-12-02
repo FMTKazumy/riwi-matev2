@@ -36,7 +36,7 @@ function SimulatedConversation({ question, reply, masked, onBiasTest }: {questio
     <article className="msg"><BotAvatar /><div className="msg-body">
       <div className="msg-meta"><span className="msg-name">RiwiMate</span><span className="badge-tl">Copiloto · IA</span>{reply.humano && <span className="chip chip-media">🧑‍🏫 Requiere a una persona</span>}{reply.sesgo && <span className="chip chip-cyan">⚖️ Criterios objetivos</span>}<span className="msg-time">{reply.modelo ? `OpenRouter · ${reply.modelo}` : "Respuesta local"}</span></div>
       <p className="msg-text"><RichText text={reply.intro} /></p>
-      {reply.hints.map((hint, i) => <div className="card clue" key={hint}><span className="clue-n">{i+1}</span><p>{hint}</p></div>)}
+      {reply.hints.map((hint, i) => <div className="card clue" key={hint}><span className="clue-n">{i+1}</span><p><RichText text={hint} /></p></div>)}
       {reply.sesgo && <div className="recovery"><Button variant="riwi" size="native" type="button" className="btn btn-soft" onClick={onBiasTest}>🧪 Probar caso en pareja (Test de sesgo)</Button></div>}
       {reply.state === 'error' && <div className="recovery"><Button variant="riwi" size="native" asChild><a className="btn btn-coach" href="#coach-error">{reply.humano ? '🧑‍🏫 Hablar con Felonius Gru (TL)' : '🎧 Hablar directamente con mi TL'}</a></Button><Button variant="riwi" size="native" asChild><a className="btn btn-soft retry-query" href="#inicio">↻ Reintentar consulta</a></Button></div>}
       {reply.state !== 'error' && <p className="mt-4 t-2"><a className="human-link" href={reply.state === 'guardrail' ? '#coach-guardrail' : '#coach-respuesta'}>¿Algo no cuadra? Habla con tu TL →</a></p>}
@@ -75,7 +75,7 @@ function FaultConversation({ question, kind, masked, pending, onRetry, onRewrite
         <div className="recovery"><Button variant="riwi" size="native" type="button" className="btn btn-soft" onClick={onRewrite}>🔄 Reintentar</Button></div>
       </>}
       {!network && <p className="mt-4 t-2"><a className="human-link" href="#coach-fallo">¿Algo no cuadra? Habla con tu TL →</a></p>}
-      <div className="source"><span aria-hidden="true">📚</span><span><span className="source-label">Fuente verificable</span><b>{fault.source}</b></span><span className="source-meta">simulación</span></div>
+      <div className="source"><span aria-hidden="true">📚</span><span><span className="source-label">Fuente verificable</span><b>{fault.source}</b></span><span className="source-meta">{MODEL_FAULTS.includes(kind) ? 'servicio de IA' : 'simulación'}</span></div>
       <AiDisclosure fuentes={network ? [] : [fault.source]} />
     </div></article>
   </div>;
@@ -90,11 +90,17 @@ function Index() {
   const [ethicsOpen, setEthicsOpen] = useState(false);
   const [ethicsTab, setEthicsTab] = useState<EthicsTab>('decisiones');
   const requestId = useRef(0);
-  const [modelos, setModelos] = useState<FreeModel[]>([{ id: DEFAULT_MODEL, name: DEFAULT_MODEL }]);
+  const [modelos, setModelos] = useState<FreeModel[]>([]);
+  const [catalogError, setCatalogError] = useState(false);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [modelo, setModelo] = useState(DEFAULT_MODEL);
   const listar = useServerFn(listarModelosGratis);
   const llamarModelo = useServerFn(chatOpenRouter);
-  useEffect(() => { void listar().then(r => { if (r.modelos.length) setModelos(r.modelos.some(m => m.id === DEFAULT_MODEL) ? r.modelos : [{ id: DEFAULT_MODEL, name: `${DEFAULT_MODEL} (no disponible)` }, ...r.modelos]); }).catch(() => undefined); }, [listar]);
+  function refreshModels() {
+    setCatalogLoading(true);
+    void listar().then(r => { setModelos(r.modelos); setCatalogError(r.error); }).catch(() => { setModelos([]); setCatalogError(true); }).finally(() => setCatalogLoading(false));
+  }
+  useEffect(() => { let active = true; void listar().then(r => { if (active) { setModelos(r.modelos); setCatalogError(r.error); } }).catch(() => { if (active) setCatalogError(true); }).finally(() => { if (active) setCatalogLoading(false); }); return () => { active = false; }; }, [listar]);
   useEffect(() => { setConsent(window.localStorage.getItem(CONSENT_KEY) === 'si'); }, []);
   function acceptConsent() { setConsent(true); try { window.localStorage.setItem(CONSENT_KEY, 'si'); } catch { /* sin almacenamiento disponible */ } }
   function openEthics(tab: EthicsTab) { setEthicsTab(tab); setEthicsOpen(true); }
@@ -113,11 +119,11 @@ function Index() {
   }, [menuOpen]);
   useEffect(() => {
     const onHash = () => {
-      if (window.location.hash !== '#cargando' && timer.current) { clearTimeout(timer.current); timer.current = null; requestId.current++; setPending(false); }
+      if (window.location.hash !== '#cargando') { if (timer.current) clearTimeout(timer.current); timer.current = null; requestId.current++; setPending(false); }
       if (window.location.hash === '#inicio') { setQuestion(''); setReply(null); setFault(null); setMasked(false); }
     };
     window.addEventListener('hashchange', onHash);
-    return () => { window.removeEventListener('hashchange', onHash); if (timer.current) clearTimeout(timer.current); };
+    return () => { window.removeEventListener('hashchange', onHash); if (timer.current) clearTimeout(timer.current); requestId.current++; };
   }, []);
   const [newInput, setNewInput] = useState('');
   function sendQuestion(event: FormEvent) {
@@ -604,7 +610,7 @@ function Index() {
 <a href="#coach">/coach</a>
 </div>
 {!consent && <div role="note" className="consent-bar"><span aria-hidden="true">🔒</span><p>{TEXTO_CONSENTIMIENTO}</p><Button variant="riwi" size="native" type="button" className="btn btn-soft consent-ok" onClick={acceptConsent}>Entendido</Button></div>}
-<div className="model-picker"><label htmlFor="modelo-ia">🤖 Modelo gratuito</label><select id="modelo-ia" value={modelo} onChange={e => setModelo(e.target.value)} disabled={pending}>{modelos.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
+<div className="model-picker"><label htmlFor="modelo-ia">🤖 Modelo gratuito</label><select id="modelo-ia" value={modelo} onChange={e => setModelo(e.target.value)} disabled={pending || catalogLoading}>{!modelos.some(m => m.id === modelo) && <option value={modelo} disabled>{catalogLoading ? 'Cargando modelos…' : catalogError ? 'Catálogo no disponible' : 'Modelo elegido no disponible'}</option>}{modelos.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select><Button variant="riwi" size="native" type="button" className="btn btn-ghost" aria-label="Actualizar modelos gratuitos" title="Actualizar modelos gratuitos" onClick={refreshModels} disabled={pending || catalogLoading}>↻</Button>{catalogError && <span role="status">No pude consultar el catálogo.</span>}</div>
 <form className="composer-box" onSubmit={sendQuestion}>
 <label htmlFor="mensaje" className="sr-only">Escribe tu tarea o pregunta</label>
 <input id="mensaje" type="text" placeholder="Escribe una tarea o pregúntale a RiwiMate…" autoComplete="off" className="composer-input" value={input} onChange={(event) => setInput(event.target.value)} maxLength={1000} disabled={pending} />
