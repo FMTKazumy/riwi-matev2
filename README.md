@@ -131,10 +131,10 @@ Los nombres de carpetas y variables de la integración se conservan literalmente
 
 ## Requisitos e instalación local
 
-- Git, Bun y un entorno compatible con Vite 8 y las dependencias del proyecto. No se declara una versión mínima de Node/Bun en `package.json`: versión validada para entrega **[Por completar]**.
+- Git, Bun y un entorno compatible con Vite 8 y las dependencias del proyecto. No se declara una versión mínima de Node/Bun en `package.json`: versión validada para entrega
 - Acceso de red para consultar el catálogo y el chat de OpenRouter.
 - Configuración pública de Lovable Cloud para los clientes incluidos y secreto de OpenRouter para respuestas externas.
-- URL del repositorio GitHub: **[Por completar]**.
+- URL del repositorio GitHub: **https://github.com/FMTKazumy/riwi-matev2.git**
 
 Desde una copia local del repositorio:
 
@@ -256,9 +256,8 @@ Para la validación manual de entrega:
 
 Consulta [la bitácora técnica](./BITACORA.md) para etapas, decisiones, problemas, límites y checklist de entrega.
 
-- Desarrollo y autoría: **[Por completar]**.
-- Equipo/clan responsable de la entrega: **[Por completar]**.
-- Enlaces de autores y repositorio público: **[Por completar]**.
-- Licencia: **[Por completar]**; no hay archivo `LICENSE` en el repositorio inspeccionado.
+- Desarrollo y autoría: **Juan S Tejada**.
+- Equipo/clan responsable de la entrega: **404AsgardNotFound (Tesla)**.
+- Enlaces de autores y repositorio público: **https://github.com/FMTKazumy/riwi-matev2.git**.
 - Plataforma: [Lovable](https://lovable.dev).
 - Identidad académica representada: Riwi / Clan Tesla; TL representado: Felonius Gru. Esos nombres de la interfaz no establecen la autoría ni una afiliación formal de los colaboradores.
