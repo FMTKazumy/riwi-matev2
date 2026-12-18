@@ -21,31 +21,23 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install
       - run: bunx vite build --base=/riwi-matev2/
-      - name: Detect build output directory
+      - name: Find static client directory
         id: outdir
         run: |
-          if [ -d "dist/client" ]; then
-            echo "path=dist/client" >> "$GITHUB_OUTPUT"
-          elif [ -d "dist" ]; then
-            echo "path=dist" >> "$GITHUB_OUTPUT"
-          elif [ -d ".output/public" ]; then
-            echo "path=.output/public" >> "$GITHUB_OUTPUT"
-          elif [ -d "build/client" ]; then
-            echo "path=build/client" >> "$GITHUB_OUTPUT"
-          else
-            ls -la
+          FOUND=$(find .output dist build -maxdepth 3 \( -name "index.html" -o -name "_shell.html" \) 2>/dev/null | head -n 1)
+          if [ -z "$FOUND" ]; then
+            echo "No se encontró index.html ni _shell.html"
+            find .output dist build -maxdepth 3 2>/dev/null || true
             exit 1
           fi
-      - name: Ensure index.html exists
-        run: |
-          OUT="${{ steps.outdir.outputs.path }}"
-          if [ ! -f "$OUT/index.html" ] && [ -f "$OUT/_shell.html" ]; then
-            cp "$OUT/_shell.html" "$OUT/index.html"
+          DIR=$(dirname "$FOUND")
+          echo "Carpeta detectada: $DIR"
+          if [ ! -f "$DIR/index.html" ] && [ -f "$DIR/_shell.html" ]; then
+            cp "$DIR/_shell.html" "$DIR/index.html"
           fi
-          if [ -f "$OUT/index.html" ]; then
-            cp "$OUT/index.html" "$OUT/404.html"
-          fi
-          ls -la "$OUT"
+          cp "$DIR/index.html" "$DIR/404.html"
+          ls -la "$DIR"
+          echo "path=$DIR" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ steps.outdir.outputs.path }}
