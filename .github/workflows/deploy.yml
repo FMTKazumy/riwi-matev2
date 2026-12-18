@@ -36,6 +36,16 @@ jobs:
             ls -la
             exit 1
           fi
+      - name: Ensure index.html exists
+        run: |
+          OUT="${{ steps.outdir.outputs.path }}"
+          if [ ! -f "$OUT/index.html" ] && [ -f "$OUT/_shell.html" ]; then
+            cp "$OUT/_shell.html" "$OUT/index.html"
+          fi
+          if [ -f "$OUT/index.html" ]; then
+            cp "$OUT/index.html" "$OUT/404.html"
+          fi
+          ls -la "$OUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ steps.outdir.outputs.path }}
