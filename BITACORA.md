@@ -4,7 +4,7 @@
 
 Documento basado en la inspección del repositorio actual: código de `src/`, pruebas, configuración, dependencias, archivos públicos, `AGENTS.md`, `roadmap.md`, registro de importación en `.lovable/` y archivos de esquema. No se modificó código ni configuración para elaborar la documentación.
 
-Las etapas siguientes son una **reconstrucción técnica a partir de los artefactos actuales**, no un registro cronológico fechado. El código y `roadmap.md` permiten identificar capacidades y decisiones, pero no acreditan fechas de cada sesión, autores, incidencias históricas completas ni actas de entrega. Esos campos se marcan como **[Por completar]**.
+Las etapas siguientes son una **reconstrucción técnica a partir de los artefactos actuales**, no un registro cronológico fechado. El código y `roadmap.md` permiten identificar capacidades y decisiones, pero no acreditan fechas de cada sesión, autores, incidencias históricas completas ni actas de entrega. Esos campos se marcan como **
 
 - Fecha de inicio del proyecto: **Noviembre 2026**.
 - Fechas de sesiones y entregas: **Incluye semana 1,2,3,4 de la sesión de AI**.
@@ -79,7 +79,7 @@ No se desprende de estos elementos una auditoría completa de accesibilidad.
 
 ### Etapa D · IA responsable y modal de ética
 
-**Fecha:** [Por completar]. El código identifica el modal y las reglas como **«Sesión 5 · IA responsable»**; no contiene una fecha de esa sesión.
+ El código identifica el modal y las reglas como **«Sesión 5 · IA responsable»**; no contiene una fecha de esa sesión.
 
 **Evidencia:** `src/lib/guardrails.ts`, `src/lib/aiService.ts`, `src/components/riwimate/EthicsModal.tsx`, sus pruebas.
 
@@ -125,11 +125,11 @@ Hay clientes, middleware y tipos generados. `drizzle/schema.ts` está vacío y e
 
 El middleware adjunta una sesión si existe, pero las funciones OpenRouter no exigen autenticación propia ni implementan un limitador de uso por usuario.
 
-**Captura del selector / respuesta real / configuración segura:** [Por completar]. Nunca adjuntar capturas con secretos visibles.
+**Captura del selector / respuesta real / configuración segura:** 
 
 ### Etapa F · Ajustes, pruebas y estado actual
 
-**Fecha de entrega y acta de aceptación:** [Por completar].
+**Fecha de entrega y acta de aceptación:** 
 
 `roadmap.md` marca como completados importación, estados, simulación, Nuevo chat, fallos, identidad, guardrails, modal ético y conexión a OpenRouter. Esa lista es evidencia de seguimiento, no sustituye la comprobación de cada comportamiento en producción.
 
@@ -148,7 +148,7 @@ En esta revisión documental se ejecutó `bun run test --maxWorkers=2`: **80 tes
 
 Las pruebas usan Vitest/jsdom y mocks; no acreditan una llamada actual al proveedor. No se ejecutó una nueva comprobación de navegador, compilación de producción ni auditoría legal en esta revisión. Las fechas, capturas y notas de entregas anteriores no están documentadas aquí como hechos verificados.
 
-**Capturas finales, informe de compilación y notas manuales:** [Por completar].
+**Capturas finales, informe de compilación y notas manuales:** 
 
 ## 4. Registro de decisiones técnicas
 
