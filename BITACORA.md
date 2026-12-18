@@ -6,10 +6,10 @@ Documento basado en la inspección del repositorio actual: código de `src/`, pr
 
 Las etapas siguientes son una **reconstrucción técnica a partir de los artefactos actuales**, no un registro cronológico fechado. El código y `roadmap.md` permiten identificar capacidades y decisiones, pero no acreditan fechas de cada sesión, autores, incidencias históricas completas ni actas de entrega. Esos campos se marcan como **[Por completar]**.
 
-- Fecha de inicio del proyecto: **[Por completar]**.
-- Fechas de sesiones y entregas: **[Por completar]**.
-- Responsable de la bitácora y de la revisión: **[Por completar]**.
-- Versión o etiqueta de entrega: **[Por completar]**.
+- Fecha de inicio del proyecto: **Noviembre 2026**.
+- Fechas de sesiones y entregas: **Incluye semana 1,2,3,4 de la sesión de AI**.
+- Responsable de la bitácora y de la revisión: **Juan S. Tejada**.
+- Versión o etiqueta de entrega: **V2**.
 
 ## 2. Resumen del proyecto
 
@@ -20,7 +20,7 @@ El proyecto combina una maqueta navegable, un tablero estático de ocho entregas
 ### Principios éticos implementados
 
 | Principio | Mecanismo en el código | Alcance real |
-| --- | --- | --- |
+
 | Privacidad | `protegerDatos()` y avisos en `guardrails.ts`; análisis y máscara de salida en `aiService.ts`; repetición en servidor | Detecta correos y ciertos números; no todos los datos personales |
 | Control humano | `temaHumano()` / `requiereHumano()` y `respuestaHumana()` | Derivación textual al TL por términos definidos; no crea una solicitud real |
 | Equidad | `recomendarRuta()` y `testSesgoEnPareja()` | Usa solo entregas, plazos, prioridad y horas; comparación determinista de perfiles de ejemplo |
@@ -34,8 +34,6 @@ Los textos mencionan la Ley 1581 de 2012. La implementación de avisos y filtros
 
 ### Etapa A · Maquetación inicial e importación
 
-**Fecha / sesión:** [Por completar].
-
 **Evidencia:** `.lovable/migrate-external-project/ledger.json`, `roadmap.md`, `src/routes/index.tsx` y `src/styles.css`.
 
 - El registro de importación identifica `riwimate-app.zip` como origen del código y marca la migración/verificación del prototipo.
@@ -46,11 +44,9 @@ Los textos mencionan la Ley 1581 de 2012. La implementación de avisos y filtros
 
 El registro de importación indica ausencia de backend/proveedores **en el prototipo importado**; no describe la situación actual, porque el código posterior contiene la integración con OpenRouter y Cloud.
 
-**Capturas / notas de entrega:** [Por completar].
+**Capturas / notas de entrega:** 
 
 ### Etapa B · Identidad visual y estructura de interfaz
-
-**Fecha / sesión:** [Por completar].
 
 **Evidencia:** `src/styles.css`, `src/routes/index.tsx`, `src/components/ui/button.tsx`, `src/routes/__root.tsx`, `AGENTS.md`.
 
@@ -64,11 +60,9 @@ El registro de importación indica ausencia de backend/proveedores **en el proto
 
 No se desprende de estos elementos una auditoría completa de accesibilidad.
 
-**Capturas de escritorio y móvil:** [Por completar].
+**Capturas de escritorio y móvil:** 
 
 ### Etapa C · React, TypeScript y estado del chat
-
-**Fecha / sesión:** [Por completar].
 
 **Evidencia:** `src/router.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/lib/riwimate.ts`, `src/lib/board.ts`, `src/lib/aiService.ts`, `tsconfig.json`.
 
@@ -81,7 +75,7 @@ No se desprende de estos elementos una auditoría completa de accesibilidad.
 - El historial conserva hasta seis textos sanitizados en memoria React. No se guarda como conversación persistente ni se envía entero al modelo.
 - `RESPONSE_DELAY_MS = 1200` se utiliza en simulaciones de fallos y recuperación. Las consultas reales esperan al proveedor, no una demora fija.
 
-**Notas sobre comportamiento de sesión:** [Por completar].
+**Notas sobre comportamiento de sesión:**
 
 ### Etapa D · IA responsable y modal de ética
 
@@ -96,11 +90,8 @@ No se desprende de estos elementos una auditoría completa de accesibilidad.
 5. La comparación usa dos perfiles ficticios con iguales entregas y comprueba igualdad de recomendaciones.
 6. La aceptación del aviso se guarda bajo `riwimate-consentimiento-1581` en `localStorage`; enviar una consulta también acepta el aviso en el flujo actual. No es un bloqueo que exija consentimiento separado antes de enviar.
 
-**Evidencias de pruebas en pareja / capturas:** [Por completar].
-
+**Evidencias de pruebas en pareja / capturas:**
 ### Etapa E · Backend y OpenRouter
-
-**Fecha / sesión:** [Por completar].
 
 **Evidencia:** `src/server.ts`, `src/start.ts`, `src/lib/openrouter.functions.ts`, `src/lib/openrouter.ts`, `src/lib/aiService.ts`, `src/lib/faults.ts`, `vite.config.ts` y archivos de integración de Cloud.
 
@@ -145,7 +136,7 @@ El middleware adjunta una sesión si existe, pero las funciones OpenRouter no ex
 En esta revisión documental se ejecutó `bun run test --maxWorkers=2`: **80 tests aprobados en 8 archivos**.
 
 | Suite | Tests | Cobertura principal |
-| --- | ---: | --- |
+
 | `aiService.test.ts` | 4 | Sanitización, humano antes de fallo, sesgo y fuentes |
 | `board.test.ts` | 7 | Ocho tareas, prioridades y respuestas basadas en el tablero |
 | `faults.test.ts` | 19 | Disparadores, mensajes, recuperación y plazo del usuario |
@@ -164,7 +155,7 @@ Las pruebas usan Vitest/jsdom y mocks; no acreditan una llamada actual al provee
 Los motivos se apoyan en comentarios, convenciones y comportamiento del código; no se atribuyen a personas o reuniones no registradas.
 
 | Etapa | Decisión | Motivo | Archivos implicados |
-| --- | --- | --- | --- |
+
 | Maqueta | Mantener anclas y relaciones DOM nativas | Preservar navegación, filtros y experiencia suministrada | `src/routes/index.tsx`, `src/styles.css`, `AGENTS.md` |
 | Identidad | Barra única y tablero colapsable | Mantener identidad Riwi y aprovechar espacio de chat | `src/styles.css`, `src/routes/index.tsx` |
 | Controles | `Button` con variantes `riwi`/`native` | Evitar que estilos genéricos sustituyan el diseño global | `src/components/ui/button.tsx`, `AGENTS.md` |
@@ -182,10 +173,9 @@ Los motivos se apoyan en comentarios, convenciones y comportamiento del código;
 
 ## 5. Problemas, manejo de fallos y soluciones presentes
 
-Esta sección describe escenarios gestionados por el código; **la fecha, frecuencia y contexto histórico de cada incidencia son [Por completar]**.
+Esta sección describe escenarios gestionados por el código; **la fecha, frecuencia y contexto histórico de cada incidencia**
 
 | Escenario | Manejo presente | Límite / aclaración |
-| --- | --- | --- |
 | Sin internet (`offline`) | Tarjeta y mensaje pendiente; reintento con `respuestaRecuperada()` | Simulación por texto; no hay cola durable ni envío automático al recuperar la red |
 | Moodle caído / error 500 (`timeout`) | Mensaje honesto y recuperación local tras 1.2 s | No se consulta Moodle; la frase «sí respondió» pertenece a la demostración |
 | Materia inexistente (`missing`) | No inventa fecha; ofrece escribir plazo o reformular | Física, química y biología disparan este caso; con plazo propio se permite priorizar localmente |
@@ -230,19 +220,6 @@ Propuestas de verificación/mejora, no funciones prometidas ni tareas ejecutadas
 - [x] Distinguir la entrada SSR de las funciones OpenRouter.
 - [x] Separar simulaciones, reglas locales e integración real con el proveedor.
 - [x] Ejecutar las ocho suites: 80 tests aprobados.
-
-### Verificación manual / técnica pendiente de entrega
-
-- [ ] Fechas, responsables y etiqueta de versión: [Por completar].
-- [ ] Compilación de producción y revisión de avisos de calidad: [Por completar].
-- [ ] Captura de respuesta real con modelo gratuito y reintento: [Por completar].
-- [ ] Capturas de escritorio y móvil: [Por completar].
-- [ ] Capturas de privacidad, derivación y test en pareja: [Por completar].
-- [ ] Prueba manual de cinco estados, Nuevo chat, filtros y cuatro fallos simulados.
-- [ ] Confirmación de que la clave no está en archivos públicos, capturas ni registros.
-- [ ] Revisión de accesibilidad, privacidad y exposición pública del chat.
-- [ ] Enlaces de GitHub, autoría y licencia: [Por completar].
-- [ ] Acta o notas finales de aceptación: [Por completar].
 
 ## 8. Documentación relacionada
 
