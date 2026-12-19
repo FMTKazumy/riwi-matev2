@@ -256,7 +256,7 @@ Para la validación manual de entrega:
 
 Consulta [la bitácora técnica](./BITACORA.md) para etapas, decisiones, problemas, límites y checklist de entrega.
 
-- Desarrollo y autoría: **Juan S Tejada**.
+- Desarrollo y autoría: **Juan S Tejada**.**Christian benitez**.**Tatiana hernadez**.**Ramael Gonzalez**
 - Equipo/clan responsable de la entrega: **404AsgardNotFound (Tesla)**.
 - Enlaces de autores y repositorio público: **https://github.com/FMTKazumy/riwi-matev2.git**.
 - Plataforma: [Lovable](https://lovable.dev).
